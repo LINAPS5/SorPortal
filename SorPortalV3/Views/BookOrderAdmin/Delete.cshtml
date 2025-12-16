@@ -1,0 +1,50 @@
+﻿@model SorPortalV3.Models.DaySport.DaySportBook
+
+@{
+    ViewData["Title"] = "ลบการจอง";
+}
+
+<h2 class="admin-section-title mb-3 text-danger">
+    ลบการจอง (OrderId: @Model.Book_id)
+</h2>
+
+<div class="admin-card admin-card--compact">
+    <div class="alert alert-warning mb-3">
+        คุณต้องการลบรายการจองนี้จริงหรือไม่?
+    </div>
+
+    <dl class="row mb-3">
+        <dt class="col-sm-3">FieldId</dt>
+        <dd class="col-sm-9">@Model.Field_id</dd>
+
+        <dt class="col-sm-3">DateId</dt>
+        <dd class="col-sm-9">@Model.Date_id</dd>
+
+        <dt class="col-sm-3">SlotimeId</dt>
+        <dd class="col-sm-9">@Model.Time_id</dd>
+
+        <dt class="col-sm-3">SportId</dt>
+        <dd class="col-sm-9">@Model.Sport_id</dd>
+
+        <dt class="col-sm-3">AffId</dt>
+        <dd class="col-sm-9">@Model.Faculty_id</dd>
+
+        <dt class="col-sm-3">UserId</dt>
+        <dd class="col-sm-9">@Model.Student_id</dd>
+
+        <dt class="col-sm-3">Status / StatusOder</dt>
+        <dd class="col-sm-9">@Model.Status / @Model.Status</dd>
+    </dl>
+
+    <form asp-action="Delete" method="post" class="d-flex flex-wrap align-items-center gap-2">
+        @Html.AntiForgeryToken()
+        <input type="hidden" asp-for="Book_id" />
+
+        <button type="submit" class="btn btn-danger">
+            ลบ
+        </button>
+        <a asp-action="Index" class="btn btn-secondary">
+            ยกเลิก
+        </a>
+    </form>
+</div>

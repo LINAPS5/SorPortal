@@ -1,0 +1,74 @@
+﻿@model IEnumerable<SorPortalV3.Models.DaySport.DaySportTime>
+
+@{
+    ViewData["Title"] = "จัดการช่วงเวลา (day_sport_time)";
+}
+
+<div class="container py-3">
+    <h3 class="mb-3">จัดการช่วงเวลา (day_sport_time)</h3>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            @TempData["Success"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+        <div class="small text-muted">
+            จำนวนช่วงเวลาทั้งหมด: @Model.Count()
+        </div>
+        <a asp-action="Create" class="btn btn-primary btn-sm">
+            + เพิ่มช่วงเวลาใหม่
+        </a>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table table-bordered table-sm align-middle table-hover">
+            <thead class="table-dark">
+                <tr>
+                    <th style="width:80px;">ID</th>
+                    <th>ช่วงเวลา (แสดง)</th>
+                    <th style="width:140px;">เวลาเริ่ม</th>
+                    <th style="width:140px;">เวลาสิ้นสุด</th>
+                    <th class="text-center" style="width:180px;">จัดการ</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (!Model.Any())
+                {
+                    <tr>
+                        <td colspan="5" class="text-center text-muted">
+                            ยังไม่มีการกำหนดช่วงเวลา
+                        </td>
+                    </tr>
+                }
+                else
+                {
+                    @foreach (var item in Model)
+                    {
+                        <tr>
+                            <td>@item.Time_id</td>
+                            <td>@item.Time_show</td>
+                            <td>@item.Time_start?.ToString(@"hh\:mm")</td>
+                            <td>@item.Time_end?.ToString(@"hh\:mm")</td>
+                            <td class="text-center">
+                                <a asp-action="Edit"
+                                   asp-route-id="@item.Time_id"
+                                   class="btn btn-sm btn-outline-secondary me-1">
+                                    แก้ไข
+                                </a>
+                                <a asp-action="Delete"
+                                   asp-route-id="@item.Time_id"
+                                   class="btn btn-sm btn-outline-danger">
+                                    ลบ
+                                </a>
+                            </td>
+                        </tr>
+                    }
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

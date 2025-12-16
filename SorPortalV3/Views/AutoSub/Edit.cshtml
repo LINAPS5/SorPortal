@@ -1,0 +1,53 @@
+﻿@model SorPortalV3.Models.Data_user.DataAutoSub
+@using Microsoft.AspNetCore.Mvc.Rendering
+
+@{
+    ViewData["Title"] = "แก้ไข Auto-Sub ผู้ใช้";
+
+    var facultyOptions = ViewBag.FacultyOptions as List<SelectListItem> ?? new();
+    var roleOptions = ViewBag.RoleOptions as List<SelectListItem> ?? new();
+    var positionOptions = ViewBag.PositionOptions as List<SelectListItem> ?? new();
+}
+
+<h3 class="mb-3">@ViewData["Title"]</h3>
+
+<form asp-action="Edit" method="post">
+    @Html.AntiForgeryToken()
+    <input type="hidden" asp-for="Id" />
+
+    <div class="mb-3">
+        <label asp-for="Email" class="form-label">อีเมล (@@kmitl.ac.th)</label>
+        <input asp-for="Email" class="form-control" />
+        <span asp-validation-for="Email" class="text-danger"></span>
+    </div>
+
+    <div class="row mb-3">
+        <div class="col-md-4">
+            <label class="form-label">คณะ</label>
+            <select asp-for="Faculty_id" class="form-select" asp-items="facultyOptions">
+                <option value="">-- เลือกคณะ --</option>
+            </select>
+        </div>
+        <div class="col-md-4">
+            <label class="form-label">บทบาท (Role)</label>
+            <select asp-for="Role_id" class="form-select" asp-items="roleOptions">
+                <option value="">-- เลือกบทบาท --</option>
+            </select>
+        </div>
+        <div class="col-md-4">
+            <label class="form-label">ตำแหน่ง (Position)</label>
+            <select asp-for="Position_id" class="form-select" asp-items="positionOptions">
+                <option value="">-- เลือกตำแหน่ง --</option>
+            </select>
+        </div>
+    </div>
+
+    <div class="d-flex justify-content-between">
+        <a asp-action="Index" class="btn btn-outline-secondary">
+            ย้อนกลับ
+        </a>
+        <button type="submit" class="btn btn-primary">
+            บันทึกการเปลี่ยนแปลง
+        </button>
+    </div>
+</form>

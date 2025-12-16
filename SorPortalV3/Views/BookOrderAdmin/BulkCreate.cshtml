@@ -1,0 +1,212 @@
+﻿@model SorPortalV3.ViewModels.Daysport.BookOrderAdminBulkCreateViewModel
+
+@{
+    ViewData["Title"] = "สร้างหลายรายการ (book_oder)";
+}
+
+<div class="container py-3">
+    <!-- หัวข้อ -->
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-3">
+        <div>
+            <h2 class="h4 mb-1">สร้างการจองหลายรายการ (book_oder)</h2>
+            <p class="text-muted mb-0">
+                เพิ่ม / ลบแถวเพื่อสร้างรายการจองล่วงหน้าหลายรายการในครั้งเดียว
+            </p>
+        </div>
+        <div class="mt-2 mt-md-0">
+            <button type="button" class="btn btn-outline-primary" id="btn-add-row">
+                + เพิ่มรายการ
+            </button>
+        </div>
+    </div>
+
+    <!-- การ์ดหลัก -->
+    <div class="card shadow-sm">
+        <div class="card-body">
+            <form asp-action="BulkCreate" method="post">
+                @Html.AntiForgeryToken()
+
+                <div class="table-responsive mb-3">
+                    <table class="table table-bordered table-sm table-hover align-middle" id="bulk-table">
+                        <thead class="table-light">
+                            <tr class="text-center">
+                                <th style="width: 14%">สนาม</th>
+                                <th style="width: 14%">วันที่</th>
+                                <th style="width: 14%">ช่วงเวลา</th>
+                                <th style="width: 14%">ชนิดกีฬา</th>
+                                <th style="width: 8%">ถูกจองหรือไม่</th>
+                                <th style="width: 8%">การดำเนินการ</th>
+                                <th style="width: 8%">เปิด/ปิดรายการ</th>
+                                <th style="width: 4%"></th>
+                            </tr>
+                        </thead>
+                        <tbody id="bulk-rows">
+                            @for (var i = 0; i < Model.Items.Count; i++)
+                            {
+                                <tr>
+                                    <td>
+                                        <select class="form-select" asp-for="Items[i].FieldId"
+                                                asp-items="Model.FieldOptions">
+                                            <option value="">-- เลือกสนาม --</option>
+                                        </select>
+                                    </td>
+                                    <td>
+                                        <select class="form-select" asp-for="Items[i].DateId"
+                                                asp-items="Model.DateOptions">
+                                            <option value="">-- เลือกวันที่ --</option>
+                                        </select>
+                                    </td>
+                                    <td>
+                                        <select class="form-select" asp-for="Items[i].SlotimeId"
+                                                asp-items="Model.SlotimeOptions">
+                                            <option value="">-- เลือกช่วงเวลา --</option>
+                                        </select>
+                                    </td>
+                                    <td>
+                                        <select class="form-select" asp-for="Items[i].SportId"
+                                                asp-items="Model.SportOptions">
+                                            <option value="">-- เลือกกีฬา --</option>
+                                        </select>
+                                    </td>
+                                    <td class="text-center">
+                                        <div class="form-check d-inline-block">
+                                            <input asp-for="Items[i].Status"
+                                                   class="form-check-input"
+                                                   type="checkbox" />
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <select asp-for="Items[i].StatusOder" class="form-select">
+                                            <option value="0">0 - ว่าง</option>
+                                            <option value="1">1 - Pending</option>
+                                            <option value="2">2 - Confirmed</option>
+                                        </select>
+                                    </td>
+                                    <td class="text-center">
+                                        <div class="form-check d-inline-block">
+                                            <input asp-for="Items[i].OderVisible"
+                                                   class="form-check-input"
+                                                   type="checkbox" />
+                                        </div>
+                                    </td>
+                                    <td class="text-center">
+                                        <button type="button"
+                                                class="btn btn-sm btn-outline-danger btn-remove-row">
+                                            ลบ
+                                        </button>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="d-flex justify-content-between align-items-center">
+                    <div class="text-muted small">
+                        เครื่องหมายถูก &nbsp;<span class="badge bg-secondary">Status</span>&nbsp; = ช่องนี้เริ่มต้นเป็น “ถูกจอง”
+                        <br />
+                        เครื่องหมายถูก &nbsp;<span class="badge bg-secondary">เปิด/ปิดรายการ</span>&nbsp; = แสดงในปฏิทิน
+                    </div>
+                    <div>
+                        <button type="submit" class="btn btn-primary">
+                            บันทึกหลายรายการ
+                        </button>
+                        <a asp-action="Index" class="btn btn-secondary ms-2">
+                            กลับหน้ารายการ
+                        </a>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+
+    <script>
+                (function () {
+                    let rowIndex = @Model.Items.Count;
+
+                    // ดึง options จาก Model มาใช้สร้างแถวใหม่ (escape เป็น HTML แล้ว)
+                    const fieldOptions = '@Html.Raw(string.Join("", Model.FieldOptions.Select(o => $"<option value=\"{o.Value}\">{o.Text}</option>")))';
+                    const dateOptions  = '@Html.Raw(string.Join("", Model.DateOptions.Select(o => $"<option value=\"{o.Value}\">{o.Text}</option>")))';
+                    const slotOptions  = '@Html.Raw(string.Join("", Model.SlotimeOptions.Select(o => $"<option value=\"{o.Value}\">{o.Text}</option>")))';
+                    const sportOptions = '@Html.Raw(string.Join("", Model.SportOptions.Select(o => $"<option value=\"{o.Value}\">{o.Text}</option>")))';
+
+                    function buildRowHtml(index) {
+                        return `
+        <tr>
+            <td>
+                <select name="Items[${index}].FieldId" class="form-select">
+                    <option value="">-- เลือกสนาม --</option>
+                    ${fieldOptions}
+                </select>
+            </td>
+            <td>
+                <select name="Items[${index}].DateId" class="form-select">
+                    <option value="">-- เลือกวันที่ --</option>
+                    ${dateOptions}
+                </select>
+            </td>
+            <td>
+                <select name="Items[${index}].SlotimeId" class="form-select">
+                    <option value="">-- เลือกช่วงเวลา --</option>
+                    ${slotOptions}
+                </select>
+            </td>
+            <td>
+                <select name="Items[${index}].SportId" class="form-select">
+                    <option value="">-- เลือกกีฬา --</option>
+                    ${sportOptions}
+                </select>
+            </td>
+            <td class="text-center">
+                <input type="hidden" name="Items[${index}].Status" value="false" />
+                <input name="Items[${index}].Status"
+                       type="checkbox"
+                       class="form-check-input"
+                       value="true" />
+            </td>
+            <td>
+                <select name="Items[${index}].StatusOder" class="form-select">
+                    <option value="0">0 - ว่าง</option>
+                    <option value="1">1 - Pending</option>
+                    <option value="2">2 - Confirmed</option>
+                </select>
+            </td>
+            <td class="text-center">
+                <input type="hidden" name="Items[${index}].OderVisible" value="false" />
+                <input name="Items[${index}].OderVisible"
+                       type="checkbox"
+                       class="form-check-input"
+                       value="true" />
+            </td>
+            <td class="text-center">
+                <button type="button"
+                        class="btn btn-sm btn-outline-danger btn-remove-row">
+                    ลบ
+                </button>
+            </td>
+        </tr>`;
+                    }
+
+                    // ปุ่มเพิ่มแถว
+                    document.getElementById('btn-add-row')
+                        .addEventListener('click', function () {
+                            const tbody = document.getElementById('bulk-rows');
+                            tbody.insertAdjacentHTML('beforeend', buildRowHtml(rowIndex));
+                            rowIndex++;
+                        });
+
+                    // ปุ่มลบแถว (ใช้ event delegation)
+                    document.getElementById('bulk-rows')
+                        .addEventListener('click', function (e) {
+                            if (e.target.classList.contains('btn-remove-row')) {
+                                const tr = e.target.closest('tr');
+                                if (tr) tr.remove();
+                            }
+                        });
+                })();
+    </script>
+}

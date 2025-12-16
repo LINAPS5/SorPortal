@@ -1,0 +1,65 @@
+﻿@model IEnumerable<SorPortalV3.Models.DaySport.DaySportName>
+
+@{
+    ViewData["Title"] = "จัดการชนิดกีฬา";
+}
+
+<div class="container py-3">
+    <h3 class="mb-3">จัดการชนิดกีฬา (day_sport_name)</h3>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            @TempData["Success"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    <div class="mb-3">
+        <a asp-action="Create" class="btn btn-primary">
+            + เพิ่มชนิดกีฬาใหม่
+        </a>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table table-bordered table-sm align-middle">
+            <thead class="table-dark">
+                <tr>
+                    <th style="width:80px;">ID</th>
+                    <th>ชื่อกีฬา (Sport_name)</th>
+                    <th style="width:180px;" class="text-center">จัดการ</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (!Model.Any())
+                {
+                    <tr>
+                        <td colspan="3" class="text-center text-muted">
+                            ยังไม่มีข้อมูลชนิดกีฬา
+                        </td>
+                    </tr>
+                }
+                else
+                {
+                    @foreach (var s in Model)
+                    {
+                        <tr>
+                            <td>@s.Sport_id</td>
+                            <td>@s.Sport_name</td>
+                            <td class="text-center">
+                                <a asp-action="Edit" asp-route-id="@s.Sport_id"
+                                   class="btn btn-sm btn-outline-secondary me-1">
+                                    แก้ไข
+                                </a>
+                                <a asp-action="Delete" asp-route-id="@s.Sport_id"
+                                   class="btn btn-sm btn-outline-danger">
+                                    ลบ
+                                </a>
+                            </td>
+                        </tr>
+                    }
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

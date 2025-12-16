@@ -1,0 +1,97 @@
+﻿@using Microsoft.AspNetCore.Mvc.Rendering
+@model IEnumerable<SorPortalV3.Models.DaySport.DaySportBookingWindow>
+
+@{
+    ViewData["Title"] = "ตั้งช่วงเวลาเปิดจองต่อกีฬา";
+
+    var sportOptions = ViewBag.SportOptions as List<SelectListItem> ?? new();
+    int? selectedSportId = ViewBag.SelectedSportId as int?;
+}
+
+<div class="container py-3">
+    <h3 class="mb-3">ตั้งช่วงเวลาเปิดจองสำหรับกีฬา</h3>
+
+    <form asp-action="Index" method="get" class="row g-2 mb-3">
+        <div class="col-md-4">
+            <label class="form-label">เลือกกีฬา</label>
+            <select name="sportId" class="form-select" onchange="this.form.submit();">
+                <option value="">-- แสดงทุกกีฬา --</option>
+                @foreach (var s in sportOptions)
+                {
+                    <option value="@s.Value"
+                            selected="@(s.Value == selectedSportId?.ToString() ? "selected" : null)">
+                        @s.Text
+                    </option>
+                }
+            </select>
+        </div>
+        <div class="col-md-4 d-flex align-items-end">
+            <a asp-action="Create" asp-route-sportId="@selectedSportId"
+               class="btn btn-primary">
+                + เพิ่มช่วงเวลาใหม่
+            </a>
+        </div>
+    </form>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            @TempData["Success"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    <div class="table-responsive">
+        <table class="table table-bordered table-sm align-middle">
+            <thead class="table-dark">
+                <tr>
+                    <th style="width:60px;">SportId</th>
+                    <th>กีฬา</th>
+                    <th>เปิดจอง</th>
+                    <th>ปิดจอง</th>
+                    <th style="width:180px;" class="text-center">จัดการ</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (!Model.Any())
+                {
+                    <tr>
+                        <td colspan="5" class="text-center text-muted">
+                            ยังไม่ได้ตั้งช่วงเวลาเปิดจอง
+                        </td>
+                    </tr>
+                }
+                else
+                {
+                    foreach (var w in Model)
+                    {
+                        <tr>
+                            <td>@w.SportId</td>
+                            <td>@w.Sport?.Sport_name</td>
+                            <td>
+                                @(w.OpenAt.HasValue
+                                                        ? w.OpenAt.Value.ToString("dd/MM/yyyy HH:mm")
+                                                        : "-")
+                            </td>
+                            <td>
+                                @(w.CloseAt.HasValue
+                                                        ? w.CloseAt.Value.ToString("dd/MM/yyyy HH:mm")
+                                                        : "-")
+                            </td>
+                            <td class="text-center">
+                                <a asp-action="Edit" asp-route-id="@w.SportId"
+                                   class="btn btn-sm btn-outline-secondary me-1">
+                                    แก้ไข
+                                </a>
+                                <a asp-action="Delete" asp-route-id="@w.SportId"
+                                   class="btn btn-sm btn-outline-danger">
+                                    ลบ
+                                </a>
+                            </td>
+                        </tr>
+                    }
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

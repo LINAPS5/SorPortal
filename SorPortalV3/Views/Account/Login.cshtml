@@ -1,0 +1,69 @@
+﻿@using System.Security.Claims
+@{
+    var email = User.FindFirst(ClaimTypes.Email)?.Value;
+    var name = User.FindFirst(ClaimTypes.Name)?.Value;
+    var facultyId = User.FindFirst("faculty_id")?.Value;   // custom claim
+    var roleId = User.FindFirst("role_id")?.Value;      // custom claim ถ้าคุณเก็บไว้
+}
+@{
+
+    ViewData["Title"] = "เข้าสู่ระบบ";
+    var returnUrl = ViewData["ReturnUrl"] as string ?? "/";
+}
+@{
+    if (User.Identity?.IsAuthenticated ?? false)
+    {
+        <div class="container py-5">
+            <div class="row justify-content-center">
+                <div class="col-md-12">
+                    <div class="card shadow-sm">
+                        <div class="card-body p-4">
+                        <h3 class="text-center">เข้าสู่ระบบเรียบร้อย</h3>
+                            <div class="text-center">
+                                <form asp-controller="Home" asp-action="Index" class="d-inline">
+                                    <button type="submit" class="btn btn-outline-dark w-75">หน้าหลัก</button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    }
+    else
+    {
+        <div class="container py-5">
+            <div class="row justify-content-center">
+                <div class="col-md-12">
+                    <div class="card shadow-sm">
+                        <div class="card-body p-4">
+                            <h3 class="mb-3 text-center">เข้าสู่ระบบ</h3>
+                            <p class="text-muted text-center">
+                                กรุณาเข้าสู่ระบบด้วยบัญชี Google (@@kmitl.ac.th)
+                            </p>
+
+                            <form asp-action="LoginWithGoogle" method="post">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="returnUrl" value="@returnUrl" />
+                                <button type="submit" class="btn btn-danger w-100">
+                                    เข้าสู่ระบบด้วย Google
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    }
+}
+@* 🔔 ถ้ามีข้อความ error จาก TempData ให้แสดง *@
+@if (TempData["LoginError"] != null)
+{
+    <div class="alert alert-danger w-100">
+        @TempData["LoginError"]
+    </div>
+}
+
+

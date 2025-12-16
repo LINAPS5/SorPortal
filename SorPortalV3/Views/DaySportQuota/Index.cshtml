@@ -1,0 +1,115 @@
+﻿@model IEnumerable<SorPortalV3.Models.DaySport.DaySportQuota>
+
+@{
+    ViewData["Title"] = "จัดการโควต้าการจองสนาม";
+
+
+    var sportFilterList = ViewBag.SportFilterList as List<SelectListItem> ?? new();
+    int? selectedSportId = ViewBag.SelectedSportId as int?;
+}
+
+<div class="container py-3">
+    <h3 class="mb-3">จัดการโควต้าการจองสนาม (day_sport_quota)</h3>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            @TempData["Success"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+    <!-- แถว filter + ปุ่ม -->
+    <div class="row g-2 mb-3 align-items-end">
+        <div class="col-md-4">
+            <form method="get" asp-action="Index" class="row g-2">
+                <div class="col-12">
+                    <label class="form-label">กรองตามกีฬา</label>
+                    <select name="sportId" class="form-select">
+                        <option value="">-- แสดงทุกกีฬา --</option>
+                        @foreach (var s in sportFilterList)
+                        {
+                            <option value="@s.Value"
+                                    selected="@(s.Selected ? "selected" : null)">
+                                @s.Text
+                            </option>
+                        }
+                    </select>
+                </div>
+                <div class="col-12 mt-2">
+                    <button type="submit" class="btn btn-outline-primary w-100">
+                        กรอง
+                    </button>
+                </div>
+            </form>
+        </div>
+
+    <div class="mb-3 d-flex flex-wrap gap-2">
+        <a asp-action="Create" class="btn btn-primary">
+            + เพิ่มโควต้าใหม่
+        </a>
+
+        <form asp-action="SyncAll" method="post" class="d-inline">
+            @Html.AntiForgeryToken()
+            <button type="submit"
+                    class="btn btn-outline-secondary"
+                    onclick="return confirm('ต้องการซิงค์โควต้ากับรายการกีฬาที่มีอยู่ให้ครบทุกคณะใช่หรือไม่?');">
+                🔄 ซิงค์โควต้ากับชนิดกีฬา
+            </button>
+        </form>
+    </div>
+
+
+    <div class="table-responsive">
+        <table class="table table-bordered table-sm align-middle">
+            <thead class="table-dark">
+                <tr>
+                    <th style="width:150px;">คณะ (Faculty)</th>
+                    <th style="width:200px;">กีฬา (Sport)</th>
+                    <th class="text-center" style="width:100px;">โควต้า</th>
+                    <th class="text-center" style="width:180px;">จัดการ</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (!Model.Any())
+                {
+                    <tr>
+                        <td colspan="4" class="text-center text-muted">
+                            ยังไม่มีการตั้งโควต้า
+                        </td>
+                    </tr>
+                }
+                else
+                {
+                    @foreach (var q in Model)
+                    {
+                        <tr>
+                            <td>
+                                @q.Faculty?.Faculty_name (@q.Faculty_id)
+                            </td>
+                            <td>
+                                @q.Sport?.Sport_name (@q.Sport_id)
+                            </td>
+                            <td class="text-center">
+                                @q.Quota
+                            </td>
+                            <td class="text-center">
+                                <a asp-action="Edit"
+                                   asp-route-facultyId="@q.Faculty_id"
+                                   asp-route-sportId="@q.Sport_id"
+                                   class="btn btn-sm btn-outline-secondary me-1">
+                                    แก้ไข
+                                </a>
+                                <a asp-action="Delete"
+                                   asp-route-facultyId="@q.Faculty_id"
+                                   asp-route-sportId="@q.Sport_id"
+                                   class="btn btn-sm btn-outline-danger">
+                                    ลบ
+                                </a>
+                            </td>
+                        </tr>
+                    }
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

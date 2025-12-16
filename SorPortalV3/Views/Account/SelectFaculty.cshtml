@@ -1,0 +1,41 @@
+﻿@model SorPortalV3.ViewModel.Account.SelectFacultyViewModel
+@{
+    ViewData["Title"] = "เลือกคณะ";
+}
+
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6 col-lg-4">
+            <div class="card shadow-sm">
+                <div class="card-body p-4">
+                    <h3 class="mb-3 text-center">เลือกคณะ</h3>
+
+                    <p class="text-muted text-center mb-4">
+                        กรุณาเลือกคณะของคุณเพื่อใช้งานระบบต่อ
+                    </p>
+
+                    <form asp-action="SelectFaculty" method="post">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" asp-for="ReturnUrl" />
+
+                        <div class="mb-3">
+                            <label asp-for="FacultyId" class="form-label"></label>
+                            <select asp-for="FacultyId" asp-items="Model.Faculties" class="form-select">
+                                <option value="">-- เลือกคณะ --</option>
+                            </select>
+                            <span asp-validation-for="FacultyId" class="text-danger"></span>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary w-100">
+                            บันทึกคณะ
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

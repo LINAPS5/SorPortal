@@ -1,0 +1,112 @@
+﻿@using System.Security.Claims
+@using System.Linq
+@model IEnumerable<SorPortalV3.Models.DaySport.DaySportQuota>
+
+@{
+    ViewData["Title"] = "หน้าหลัก";
+
+    var email = User.FindFirst(ClaimTypes.Email)?.Value;
+    var name = User.FindFirst(ClaimTypes.Name)?.Value;
+    var facultyId = User.FindFirst("faculty_id")?.Value;
+    var roleId = User.FindFirst("role_id")?.Value;
+    var roleName = User.FindFirst("role_name")?.Value;
+
+    // หาชื่อคณะจาก Model (อิงจาก faculty_id ใน claim)
+    var facultyName = Model?
+        .FirstOrDefault(x => x.Faculty?.Faculty_id == facultyId)
+        ?.Faculty?.Faculty_name;
+
+    // กรองเฉพาะโควต้าของคณะนี้ และเรียงตาม Sport_id
+    var quotaList = Model?
+        .Where(x => x.Faculty?.Faculty_id == facultyId)
+        .OrderBy(x => x.Sport_id)
+        .ToList() ?? new List<SorPortalV3.Models.DaySport.DaySportQuota>();
+}
+
+@if (string.IsNullOrEmpty(email))
+{
+    <div class="container py-5">
+        <div class="row justify-content-center">
+            <div class="col-md-6 col-lg-5">
+                <div class="alert alert-info text-center shadow-sm">
+                    กรุณาเข้าสู่ระบบเพื่อดูโควต้าการจองสนามของคณะคุณ
+                </div>
+            </div>
+        </div>
+    </div>
+}
+else
+{
+    <div class="container py-4 card">
+        <div class="row justify-content-center">
+            <div class="col-lg-8 col-xl-7">
+                <div class="card shadow-sm border-0">
+                    <div class="card-header bg-white border-0 pb-0">
+                        <h3 class="h5 mb-1 text-center text-md-start">
+                            ตารางโควต้าการจองสนาม
+                        </h3>
+                        <p class="text-muted mb-3 text-center text-md-start">
+                            @if (!string.IsNullOrEmpty(facultyName))
+                            {
+                                <span class="badge rounded-pill bg-primary ms-2">
+                                   คณะ : @facultyName
+                                </span>
+                            }
+                        </p>
+                    </div>
+
+                    <div class="card-body p-0">
+                        @if (!quotaList.Any())
+                        {
+                            <div class="p-4 text-center text-muted">
+                                ยังไม่มีการตั้งโควตาสำหรับคณะของคุณ
+                            </div>
+                        }
+                        else
+                        {
+                            <div class="table-responsive">
+                                <table class="table table-sm table-hover mb-0 align-middle">
+                                    <thead class="table-light">
+                                        <tr>
+                                            <th scope="col" style="width:70%;">กีฬา</th>
+                                            <th scope="col" class="text-center" style="width:30%;">โควต้าคงเหลือ</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @foreach (var q in quotaList)
+                                        {
+                                            <tr>
+                                                <td>@q.Sport?.Sport_name</td>
+                                                <td class="text-center">
+                                                    <span class="badge rounded-pill
+                                                                                @(q.Quota <= 0 ? "bg-danger" :
+                                                                                                                                                                                          q.Quota <= 3 ? "bg-success text-light" :
+                                                                    "bg-info")">
+                                                        @q.Quota
+                                                    </span>
+                                                </td>
+                                            </tr>
+                                        }
+                                    </tbody>
+                                </table>
+                            </div>
+                        }
+                    </div>
+
+                    <div class="card-footer bg-white border-0 text-end small text-muted">
+                        อัปเดตล่าสุด: @DateTime.Now.ToString("dd/MM/yyyy HH:mm")
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+<div class="container py-5">
+    <a asp-controller="Daysport"
+       asp-action="Index"
+       class="btn btn-primary w-100">
+        ตารางการจอง
+    </a>
+
+</div>
+

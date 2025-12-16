@@ -1,0 +1,30 @@
+﻿@model SorPortalV3.Models.DaySport.DaySportName
+
+@{
+    ViewData["Title"] = "ลบชนิดกีฬา";
+}
+
+<div class="container py-3">
+    <h3 class="mb-3 text-danger">ลบชนิดกีฬา</h3>
+
+    <div class="alert alert-warning">
+        คุณต้องการลบชนิดกีฬานี้จริงหรือไม่?
+        <br />
+        ถ้ามีข้อมูลการจองที่ใช้ sport_id นี้อยู่ อาจต้องจัดการความสัมพันธ์ในฐานข้อมูลด้วย
+    </div>
+
+    <dl class="row">
+        <dt class="col-sm-2">ID</dt>
+        <dd class="col-sm-10">@Model.Sport_id</dd>
+
+        <dt class="col-sm-2">ชื่อกีฬา</dt>
+        <dd class="col-sm-10">@Model.Sport_name</dd>
+    </dl>
+
+    <form asp-action="Delete" method="post">
+        @Html.AntiForgeryToken()
+        <input type="hidden" asp-for="Sport_id" />
+        <button type="submit" class="btn btn-danger">ลบ</button>
+        <a asp-action="Index" class="btn btn-secondary ms-1">ยกเลิก</a>
+    </form>
+</div>

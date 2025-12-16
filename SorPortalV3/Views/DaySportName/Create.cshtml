@@ -1,0 +1,28 @@
+﻿@model SorPortalV3.Models.DaySport.DaySportName
+
+@{
+    ViewData["Title"] = "เพิ่มชนิดกีฬา";
+}
+
+<div class="container py-3">
+    <h3 class="mb-3">เพิ่มชนิดกีฬาใหม่</h3>
+
+    <form asp-action="Create" method="post">
+        @Html.AntiForgeryToken()
+
+        <div class="mb-3">
+            <label asp-for="Sport_name" class="form-label">ชื่อกีฬา (Sport_name)</label>
+            <input asp-for="Sport_name" class="form-control" placeholder="เช่น Football, Basketball, Badminton" />
+            <span asp-validation-for="Sport_name" class="text-danger"></span>
+        </div>
+
+        <button type="submit" class="btn btn-primary">บันทึก</button>
+        <a asp-action="Index" class="btn btn-secondary ms-1">ยกเลิก</a>
+    </form>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

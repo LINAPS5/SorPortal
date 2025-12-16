@@ -1,0 +1,34 @@
+﻿@model SorPortalV3.Models.DaySport.DaySportTime
+
+@{
+    ViewData["Title"] = "ลบช่วงเวลา";
+}
+
+<div class="container py-3">
+    <h3 class="mb-3 text-danger">ลบช่วงเวลา</h3>
+
+    <div class="alert alert-warning">
+        คุณต้องการลบช่วงเวลานี้จริงหรือไม่? การลบอาจมีผลกับการตั้งค่า/ตารางจองที่ใช้อยู่
+    </div>
+
+    <dl class="row mb-3">
+        <dt class="col-sm-3">ID</dt>
+        <dd class="col-sm-9">@Model.Time_id</dd>
+
+        <dt class="col-sm-3">ช่วงเวลา (แสดง)</dt>
+        <dd class="col-sm-9">@Model.Time_show</dd>
+
+        <dt class="col-sm-3">เวลาเริ่ม</dt>
+        <dd class="col-sm-9">@Model.Time_start?.ToString(@"hh\:mm")</dd>
+
+        <dt class="col-sm-3">เวลาสิ้นสุด</dt>
+        <dd class="col-sm-9">@Model.Time_end?.ToString(@"hh\:mm")</dd>
+    </dl>
+
+    <form asp-action="Delete" method="post" class="d-flex justify-content-between">
+        @Html.AntiForgeryToken()
+        <input type="hidden" asp-for="Time_id" />
+        <a asp-action="Index" class="btn btn-secondary">ยกเลิก</a>
+        <button type="submit" class="btn btn-danger">ลบ</button>
+    </form>
+</div>

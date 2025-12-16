@@ -1,0 +1,242 @@
+﻿@using System.Security.Claims
+@model IEnumerable<SorPortalV3.ViewModels.Daysport.ShowdaysportViewModel>
+
+@{
+    var list = Model.ToList();
+
+    var currentStudentId = User.FindFirst("student_id")?.Value;
+    var currentFacultyId = User.FindFirst("faculty_id")?.Value;
+    var currentRole = User.FindFirst("Role_id")?.Value;
+
+    // โควต้าคณะที่เหลือ (จะมากับ ViewBag จาก Controller ตัวแม่ Index)
+    int? quotaRemain = ViewBag.FacultyQuota as int?;
+    bool quotaEmpty = quotaRemain.HasValue && quotaRemain.Value <= 0;
+
+    bool isLoggedIn = User.Identity?.IsAuthenticated ?? false;
+    bool inBookingWindow = ViewBag.InBookingWindow as bool? ?? true;
+
+    // เวลา delay (นาที) ที่ส่งมาจาก Controller ผ่าน ViewBag.TimeDelayMinutes
+    int delayMinutes = ViewBag.TimeDelayMinutes != null
+        ? (int)ViewBag.TimeDelayMinutes
+        : 18; // default 18 นาที
+
+    var now = DateTime.Now;
+
+    var dates = list
+        .Select(x => x.DateText)
+        .Where(d => !string.IsNullOrEmpty(d))
+        .Distinct()
+        .OrderBy(d => d)
+        .ToList();
+
+    var times = list
+        .Select(x => x.TimeText)
+        .Where(t => !string.IsNullOrEmpty(t))
+        .Distinct()
+        .OrderBy(t => t)
+        .ToList();
+
+    int? selectedSportId = ViewBag.SelectedSportId as int?;
+    int? selectedFieldId = ViewBag.SelectedFieldId as int?;
+}
+
+<div class="table-responsive">
+    <table class="table table-bordered table-sm table-hover text-center align-middle mb-1">
+        <thead class="table-dark">
+            <tr class="align-middle">
+                <th style="width:140px;">วันที่ \ เวลา</th>
+                @foreach (var t in times)
+                {
+                    <th class="text-nowrap">@t</th>
+                }
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var d in dates)
+            {
+                <tr>
+                    <th class="table-secondary text-nowrap">@d</th>
+
+                    @foreach (var t in times)
+                    {
+                        var slot = list.FirstOrDefault(x => x.DateText == d && x.TimeText == t);
+
+                        if (slot == null)
+                        {
+                            <td class="text-muted small">-</td>
+                        }
+                        else
+                        {
+                            var isFree = !slot.Status.HasValue || slot.Status == 0;
+                            var isMine = slot.StudentId == currentStudentId || slot.FacultyId == currentFacultyId;
+
+                            // ต้อง "ว่าง" + โควต้ายังเหลือ + login แล้ว + อยู่ในช่วงจอง ถึงจะกดจองได้
+                            var canBook = isFree && !quotaEmpty && isLoggedIn && inBookingWindow;
+
+                            var canCancel = !isFree && isMine;
+                            var Nottimeout = slot.Status == 2;
+                            var Isadmin = currentRole == "6";
+                            var Isdev = currentRole == "99";
+                            var Issmo = currentRole == "4";
+
+                            @if (isFree)
+                            {
+                                // สีพื้นช่องว่าง: เขียวถ้าจองได้, เทาอ่อนถ้าจองไม่ได้
+                                var cellClass = "align-top p-1 " +
+                                ((quotaEmpty || !inBookingWindow || !isLoggedIn)
+                                ? "table-light"
+                                : "table-success");
+
+                                <td class="@cellClass">
+                                    <div class="small fw-semibold mb-1">No. @slot.BookId</div>
+
+                                    <div class="small mb-1 @(quotaEmpty || !inBookingWindow ? "text-muted" : "text-dark")">
+                                        @if (!inBookingWindow)
+                                        {
+                                            @:ว่าง (ยังไม่เปิด)
+                                        }
+                                        else if (quotaEmpty)
+                                        {
+                                            @:ว่าง (โควต้าหมด)
+                                        }
+                                        else
+                                        {
+                                            @:ว่าง
+                                        }
+                                    </div>
+
+                                    @if ((canBook && Issmo) || Isadmin || Isdev)
+                                    {
+                                        <form asp-action="Reserve"
+                                              asp-controller="Daysport"
+                                              method="post"
+                                              class="d-grid gap-1 mt-1">
+                                            @Html.AntiForgeryToken()
+                                            <input type="hidden" name="bookId" value="@slot.BookId" />
+                                            <input type="hidden" name="sportId" value="@selectedSportId" />
+                                            <input type="hidden" name="fieldId" value="@selectedFieldId" />
+
+                                            <button type="submit"
+                                                    class="btn btn-sm btn-success reserve-btn"
+                                                    data-date="@d"
+                                                    data-time="@t">
+                                                จอง
+                                            </button>
+                                        </form>
+                                    }
+                                    else if (!isLoggedIn)
+                                    {
+                                        <div class="small text-muted mt-1">
+                                            กรุณาเข้าสู่ระบบเพื่อจอง
+                                        </div>
+                                    }
+                                </td>
+                            }
+                            else
+                            {
+                                // ==== คำนวณเวลาที่เหลือ (เฉพาะ status = 1) ====
+                                int? remainingSeconds = null;
+                                if (slot.Status == 1 && slot.TimeUpDate.HasValue)
+                                {
+                                    var expireAt = slot.TimeUpDate.Value.AddMinutes(delayMinutes);
+                                    var diff = (int)(expireAt - now).TotalSeconds;
+                                    if (diff > 0)
+                                    {
+                                        remainingSeconds = diff;
+                                    }
+                                }
+
+                                // สีพื้นช่องที่มีการจอง: เหลือง = กำลังถือสิทธิ์, แดง = หมดเวลา, เทาอ่อน = อื่น ๆ
+                                var cellClassBooked = "align-top p-1 ";
+                                if (slot.Status == 1)
+                                {
+                                    cellClassBooked += "table-warning";
+                                }
+                                else if (slot.Status == 2)
+                                {
+                                    cellClassBooked += "table-danger";
+                                }
+                                else
+                                {
+                                    cellClassBooked += "table-light";
+                                }
+
+                                <td class="@cellClassBooked">
+                                    <div class="small fw-semibold mb-1">No. @slot.BookId</div>
+
+                                    <div class="small mb-1">
+                                        <span class="badge bg-warning text-dark">
+                                            @slot.StatusText
+                                        </span>
+                                    </div>
+
+                                    @* แสดง countdown ถ้ายังไม่หมดเวลา *@
+                                    @if (remainingSeconds.HasValue)
+                                    {
+                                        <div class="small mb-1">
+                                            <span class="badge bg-info text-dark countdown-badge"
+                                                  data-remaining="@remainingSeconds.Value"
+                                                  data-bookid="@slot.BookId">
+                                                กำลังนับถอยหลัง...
+                                            </span>
+                                        </div>
+                                    }
+                                    else if (slot.Status == 2)
+                                    {
+                                        @* <div class="small text-danger mb-1">
+                                            หมดเวลา
+                                        </div> *@
+                                    }
+
+                                    @* <div class="small">นศ.: @slot.StudentId</div> *@
+                                    <div class="small mb-1">คณะ: @slot.FacultyId</div>
+
+                                    @if ((canCancel && !Nottimeout) || Isadmin || Isdev)
+                                    {
+                                        <form asp-action="Cancel"
+                                              asp-controller="Daysport"
+                                              method="post"
+                                              class="d-grid gap-1 mt-1">
+                                            @Html.AntiForgeryToken()
+                                            <input type="hidden" name="bookId" value="@slot.BookId" />
+                                            <input type="hidden" name="sportId" value="@selectedSportId" />
+                                            <input type="hidden" name="fieldId" value="@selectedFieldId" />
+
+                                            <button type="submit"
+                                                    class="btn btn-sm btn-outline-danger cancel-btn"
+                                                    data-date="@d"
+                                                    data-time="@t">
+                                                ยกเลิก
+                                            </button>
+                                        </form>
+                                    }
+                                    else
+                                    {
+                                        @* <div class="small text-muted mt-1">
+                                            ไม่ใช่สิทธิ์ของคุณ
+                                        </div> *@
+                                    }
+                                </td>
+                            }
+                        }
+                    }
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+<div class="mt-2 small text-muted">
+    <span class="me-3">
+        <span class="badge bg-success">&nbsp;</span> = ช่องว่างพร้อมจอง
+    </span>
+    <span class="me-3">
+        <span class="badge bg-warning text-dark">&nbsp;</span> = กำลังถือสิทธิ์จอง
+    </span>
+    <span class="me-3">
+        <span class="badge bg-danger">&nbsp;</span> = หมดเวลา / หมดสิทธิ์
+    </span>
+    <span>
+        <span class="badge bg-info text-dark">&nbsp;</span> = เวลานับถอยหลังที่เหลือ
+    </span>
+</div>

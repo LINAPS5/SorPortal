@@ -1,0 +1,33 @@
+﻿@model SorPortalV3.Models.DaySport.DaySportQuota
+
+@{
+    ViewData["Title"] = "ลบโควต้าการจอง";
+}
+
+<div class="container py-3">
+    <h3 class="mb-3 text-danger">ลบโควต้าการจอง</h3>
+
+    <div class="alert alert-warning">
+        คุณต้องการลบโควต้าระหว่างคณะและกีฬานี้จริงหรือไม่?
+    </div>
+
+    <dl class="row">
+        <dt class="col-sm-3">คณะ</dt>
+        <dd class="col-sm-9">@Model.Faculty?.Faculty_name (@Model.Faculty_id)</dd>
+
+        <dt class="col-sm-3">กีฬา</dt>
+        <dd class="col-sm-9">@Model.Sport?.Sport_name (@Model.Sport_id)</dd>
+
+        <dt class="col-sm-3">โควต้า</dt>
+        <dd class="col-sm-9">@Model.Quota</dd>
+    </dl>
+
+    <form asp-action="Delete" method="post">
+        @Html.AntiForgeryToken()
+        <input type="hidden" name="facultyId" value="@Model.Faculty_id" />
+        <input type="hidden" name="sportId" value="@Model.Sport_id" />
+
+        <button type="submit" class="btn btn-danger">ลบ</button>
+        <a asp-action="Index" class="btn btn-secondary ms-1">ยกเลิก</a>
+    </form>
+</div>

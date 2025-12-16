@@ -1,0 +1,45 @@
+﻿@using Microsoft.AspNetCore.Mvc.Rendering
+@model SorPortalV3.Models.DaySport.DaySportBookingWindow
+
+@{
+    ViewData["Title"] = "เพิ่มช่วงเวลาเปิดจอง";
+    var sportOptions = ViewBag.SportOptions as List<SelectListItem> ?? new();
+}
+
+<div class="container py-3">
+    <h3 class="mb-3">เพิ่มช่วงเวลาเปิดจองสำหรับกีฬา</h3>
+
+    <form asp-action="Create" method="post">
+        @Html.AntiForgeryToken()
+
+        <div class="mb-3">
+            <label class="form-label">กีฬา</label>
+            <select asp-for="SportId" class="form-select" asp-items="sportOptions"></select>
+            <span asp-validation-for="SportId" class="text-danger"></span>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="OpenAt" class="form-label">เวลาเปิดให้จอง (ปล่อยว่าง = ไม่กำหนด)</label>
+            <input asp-for="OpenAt" type="datetime-local" class="form-control" />
+            <span asp-validation-for="OpenAt" class="text-danger"></span>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="CloseAt" class="form-label">เวลาปิดการจอง (ปล่อยว่าง = ไม่กำหนด)</label>
+            <input asp-for="CloseAt" type="datetime-local" class="form-control" />
+            <span asp-validation-for="CloseAt" class="text-danger"></span>
+        </div>
+
+        <button type="submit" class="btn btn-primary">บันทึก</button>
+        <a asp-action="Index" asp-route-sportId="@Model.SportId"
+           class="btn btn-secondary ms-1">
+            ยกเลิก
+        </a>
+    </form>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

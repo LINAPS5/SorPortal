@@ -1,0 +1,50 @@
+﻿@using Microsoft.AspNetCore.Mvc.Rendering
+@model SorPortalV3.Models.DaySport.DaySportNotice
+
+@{
+    ViewData["Title"] = "แก้ไขประกาศประจำกีฬา";
+    var sportOptions = ViewBag.SportOptions as List<SelectListItem> ?? new();
+}
+
+<div class="container py-3">
+    <h3 class="mb-3">แก้ไขประกาศ #@Model.NoticeId</h3>
+
+    <form asp-action="Edit" method="post">
+        @Html.AntiForgeryToken()
+        <input type="hidden" asp-for="NoticeId" />
+
+        <div class="mb-3">
+            <label class="form-label">กีฬา</label>
+            <select asp-for="SportId" class="form-select" asp-items="sportOptions"></select>
+            <span asp-validation-for="SportId" class="text-danger"></span>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="Title" class="form-label">หัวข้อ (ไม่บังคับ)</label>
+            <input asp-for="Title" class="form-control" />
+            <span asp-validation-for="Title" class="text-danger"></span>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="Message" class="form-label">ข้อความประกาศ</label>
+            <textarea asp-for="Message" rows="4" class="form-control"></textarea>
+            <span asp-validation-for="Message" class="text-danger"></span>
+        </div>
+
+        <div class="mb-3 form-check">
+            <input asp-for="IsActive" class="form-check-input" />
+            <label asp-for="IsActive" class="form-check-label">เปิดใช้งานประกาศนี้</label>
+        </div>
+
+        <button type="submit" class="btn btn-primary">บันทึก</button>
+        <a asp-action="Index" asp-route-sportId="@Model.SportId" class="btn btn-secondary ms-1">
+            ยกเลิก
+        </a>
+    </form>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

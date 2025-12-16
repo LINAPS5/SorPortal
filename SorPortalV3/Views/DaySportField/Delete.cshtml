@@ -1,0 +1,33 @@
+﻿@model SorPortalV3.Models.DaySport.DaySportField
+
+@{
+    ViewData["Title"] = "ลบสนาม";
+}
+
+<div class="container py-3">
+    <h3 class="mb-3 text-danger">ลบสนามกีฬา</h3>
+
+    <div class="alert alert-warning">
+        คุณต้องการลบสนามนี้จริงหรือไม่?
+        <br />
+        ถ้ามีการจองที่ใช้ field_id นี้อยู่ อาจต้องจัดการความสัมพันธ์ในฐานข้อมูลด้วย
+    </div>
+
+    <dl class="row">
+        <dt class="col-sm-2">ID</dt>
+        <dd class="col-sm-10">@Model.Field_id</dd>
+
+        <dt class="col-sm-2">ชื่อสนาม</dt>
+        <dd class="col-sm-10">@Model.Field_name</dd>
+
+        <dt class="col-sm-2">หมายเหตุ</dt>
+        <dd class="col-sm-10">@Model.Field_comment</dd>
+    </dl>
+
+    <form asp-action="Delete" method="post">
+        @Html.AntiForgeryToken()
+        <input type="hidden" asp-for="Field_id" />
+        <button type="submit" class="btn btn-danger">ลบ</button>
+        <a asp-action="Index" class="btn btn-secondary ms-1">ยกเลิก</a>
+    </form>
+</div>

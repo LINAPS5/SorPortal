@@ -1,0 +1,232 @@
+﻿@using System.Security.Claims;
+@{
+    var email = User.FindFirst(ClaimTypes.Email)?.Value;
+    var name = User.FindFirst(ClaimTypes.Name)?.Value;
+    var facultyId = User.FindFirst("faculty_id")?.Value;
+    var faculty = User.FindFirst("faculty")?.Value;
+    var roleId = User.FindFirst("role_id")?.Value;
+    var roleName = User.FindFirst("role_name")?.Value;
+    var position = User.FindFirst("position")?.Value;
+
+    bool isLoggedIn = User.Identity?.IsAuthenticated ?? false;
+
+    // ปรับตามระบบจริงของคุณ
+    bool isAdminOrDev = roleId == "6" || roleId == "99";
+
+    // แสดงชื่อบน navbar แค่ชื่อหน้า เช่น "Khanchai"
+    var displayName = string.IsNullOrEmpty(name)
+        ? "บัญชีผู้ใช้"
+        : (name.Contains(' ') ? name.Split(' ')[0] : name);
+
+    // ตัวอักษรย่อในวงกลม (เช่น KL)
+    var initials = "U";
+    if (!string.IsNullOrEmpty(name))
+    {
+        var parts = name.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        initials = string.Concat(parts.Select(p => char.ToUpperInvariant(p[0])));
+        if (initials.Length > 2)
+        {
+            initials = initials.Substring(0, 2);
+        }
+    }
+}
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - SorPortal</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/SorPortalV3.styles.css" asp-append-version="true" />
+</head>
+<body class="bg-light">
+    <header>
+        <nav class="navbar navbar-expand-lg navbar-dark bg-dark shadow-sm sticky-top">
+            <div class="container-fluid">
+                <!-- Brand -->
+                <a class="navbar-brand fw-semibold d-flex align-items-center" asp-area="" asp-controller="Home" asp-action="Index">
+                    SorPortal
+                </a>
+
+                <!-- Toggler -->
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNavbar"
+                        aria-controls="mainNavbar" aria-expanded="false" aria-label="Toggle navigation">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+
+                <!-- Navbar content -->
+                <div class="collapse navbar-collapse" id="mainNavbar">
+                    <!-- เมนูฝั่งซ้าย -->
+                    <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+                        <li class="nav-item">
+                            <a class="nav-link" asp-area="" asp-controller="Daysport" asp-action="Index">
+                                จองสนาม
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" asp-controller="Staff" asp-action="Index">
+                                จองStaff
+                            </a>
+
+                        </li>
+                    </ul>
+
+                    <!-- เมนูฝั่งขวา (จัดการหลังบ้าน + โปรไฟล์/ล็อกอิน) -->
+                    <ul class="navbar-nav ms-auto mb-2 mb-lg-0">
+                        @if (isLoggedIn && isAdminOrDev)
+                        {
+                            @if (roleId == "6" || roleId == "99")
+                            {
+                                <li class="nav-item dropdown">
+                                    <a class="nav-link dropdown-toggle text-warning" href="#" id="adminDropdown"
+                                       role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                        🛠 จัดการหลังบ้าน
+                                    </a>
+                                    <ul class="dropdown-menu dropdown-menu-dark dropdown-menu-end" aria-labelledby="adminDropdown">
+                                        <!-- ผู้ใช้ / บทบาท -->
+                                        <li>
+                                            <a class="dropdown-item" asp-controller="Users" asp-action="Index">
+                                                จัดการผู้ใช้
+                                            </a>
+                                        </li>
+                                        <li>
+                                            <a class="dropdown-item" asp-controller="AutoSub" asp-action="Index">
+                                                จัดการตั้ง Role Fac Posi
+                                            </a>
+                                        </li>
+
+                                        <li><hr class="dropdown-divider" /></li>
+
+                                        <!-- การจอง / โควตา / การแสดงผลช่องจอง -->
+                                        <li>
+                                            <a class="dropdown-item" asp-controller="BookOrderAdmin" asp-action="Index">
+                                                จัดการการจองสนาม
+                                            </a>
+                                        </li>
+                                        <li>
+                                            <a class="dropdown-item" asp-controller="DaySportQuota" asp-action="Index">
+                                                จัดการโควต้าการจองสนาม
+                                            </a>
+                                        </li>
+                                        <li>
+                                            <a class="dropdown-item" asp-controller="DaySportTime" asp-action="Index">
+                                                จัดการช่วงเวลา 
+                                            </a>
+                                        </li>
+                                        <li>
+                                            <a class="dropdown-item" asp-controller="DaySportDate" asp-action="Index">
+                                                จัดการวันที่
+                                            </a>
+                                        </li>
+
+                                        <li>
+                                            <a class="dropdown-item" asp-controller="DaySportField" asp-action="Index">
+                                                จัดการสนามกีฬา
+                                            </a>
+                                        </li>
+                                        <li>
+                                            <a class="dropdown-item" asp-controller="DaySportName" asp-action="Index">
+                                                จัดการชนิดกีฬา
+                                            </a>
+                                        </li>
+                                        <li><hr class="dropdown-divider" /></li>
+
+                                        <!-- เวลาเปิดจอง / ประกาศกีฬา -->
+                                        <li>
+                                            <a class="dropdown-item" asp-controller="BookingWindow" asp-action="Index">
+                                                ตั้งช่วงเวลาเปิดจอง
+                                            </a>
+                                        </li>
+                                        <li>
+                                            <a class="dropdown-item" asp-controller="SportNotice" asp-action="Index">
+                                                จัดการประกาศของแต่ละกีฬา
+                                            </a>
+                                        </li>
+                                        <li><hr class="dropdown-divider" /></li>
+
+                                      @*   <!-- Dashboard รวม -->
+                                        <li>
+                                            <a class="dropdown-item" asp-controller="Admin" asp-action="Dashboard">
+                                                แดชบอร์ดหลังบ้าน
+                                            </a>
+                                        </li> *@
+                                    </ul>
+                                </li>
+                            }
+                        }
+
+                        @if (isLoggedIn)
+                        {
+                            <li class="nav-item dropdown">
+                                <a class="nav-link dropdown-toggle d-flex align-items-center px-2 py-1"
+                                   href="#"
+                                   id="userDropdown"
+                                   role="button"
+                                   data-bs-toggle="dropdown"
+                                   aria-expanded="false"
+                                   style="max-width: 220px;">
+                                    <!-- วงกลมตัวอักษรย่อ -->
+                                    <span class="rounded-circle bg-light text-dark d-inline-flex justify-content-center align-items-center me-2"
+                                          style="width: 28px; height: 28px; font-size: 0.75rem;">
+                                        @initials
+                                    </span>
+                                    <!-- ชื่อสั้น + ไม่ใช้ตัวพิมพ์ใหญ่ทั้งหมด -->
+                                    <span class="text-truncate" style="font-size: 0.9rem;">
+                                        @displayName
+                                    </span>
+                                </a>
+                                <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="userDropdown">
+                                    <li class="dropdown-header small">
+                                        <div><strong>ชื่อ:</strong> @name</div>
+                                        <div><strong>อีเมล:</strong> @email</div>
+                                        <div><strong>รหัส:</strong> @User.FindFirst(ClaimTypes.NameIdentifier)?.Value</div>
+                                        <div><strong>คณะ:</strong> @(faculty ?? facultyId ?? "-")</div>
+                                        <div><strong>บทบาท:</strong> @(string.IsNullOrEmpty(roleName) ? "-" : roleName)</div>
+                                        <div><strong>ตำแหน่ง:</strong> @(position ?? "-")</div>
+                                    </li>
+                                    <li><hr class="dropdown-divider" /></li>
+                                    <li>
+                                        <a class="dropdown-item" asp-controller="Home" asp-action="Index">หน้าหลัก</a>
+                                    </li>
+                                    <li>
+                                        <a class="dropdown-item" asp-controller="Daysport" asp-action="Index">ตารางจองสนาม</a>
+                                    </li>
+                                    <li><hr class="dropdown-divider" /></li>
+                                    <li>
+                                        <form asp-controller="Account" asp-action="Logout" method="post" class="d-inline">
+                                            <button type="submit" class="dropdown-item text-danger">
+                                                ออกจากระบบ
+                                            </button>
+                                        </form>
+                                    </li>
+                                </ul>
+                            </li>
+                        }
+
+                        else
+                        {
+                            <li class="nav-item">
+                                <a asp-controller="Account" asp-action="Login" class="nav-link">
+                                    เข้าสู่ระบบ
+                                </a>
+                            </li>
+                        }
+                    </ul>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <div class="container-fluid px-2 px-md-4">
+        <main role="main" class="pb-3">
+            @RenderBody()
+        </main>
+    </div>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

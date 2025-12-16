@@ -1,0 +1,146 @@
+﻿@model SorPortalV3.ViewModels.Daysport.BookOrderAdminCreateViewModel
+
+@{
+    ViewData["Title"] = "เพิ่มการจองใหม่ (book_oder)";
+}
+
+<div class="container py-3">
+
+    @* Debug message *@
+    @if (TempData["Debug"] is string dbg)
+    {
+        <div class="alert alert-warning alert-dismissible fade show small" role="alert">
+            <strong>DEBUG:</strong> @dbg
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    <h3 class="mb-3">เพิ่มการจองใหม่ (book_oder)</h3>
+
+    <div class="card shadow-sm">
+        <div class="card-body">
+            <form asp-action="Create" method="post" class="row g-3">
+                @Html.AntiForgeryToken()
+
+                <div asp-validation-summary="ModelOnly" class="text-danger mb-2"></div>
+
+                <!-- กลุ่มข้อมูลช่องเวลา (Slot) -->
+                <div class="col-12">
+                    <h5 class="fw-semibold">ข้อมูลช่องเวลา (Slot)</h5>
+                    <hr class="mt-1 mb-3" />
+                </div>
+
+                <div class="col-md-3">
+                    <label class="form-label">สนามกีฬา</label>
+                    <select asp-for="FieldId"
+                            class="form-select"
+                            asp-items="Model.FieldOptions">
+                        <option value="">-- เลือกสนาม --</option>
+                    </select>
+                    <span asp-validation-for="FieldId" class="text-danger small"></span>
+                </div>
+
+                <div class="col-md-3">
+                    <label class="form-label">วันที่</label>
+                    <select asp-for="DateId"
+                            class="form-select"
+                            asp-items="Model.DateOptions">
+                        <option value="">-- เลือกวันที่ --</option>
+                    </select>
+                    <span asp-validation-for="DateId" class="text-danger small"></span>
+                    <div class="form-text">แสดงวันที่จริงจาก booking_config_date</div>
+                </div>
+
+                <div class="col-md-3">
+                    <label class="form-label">ช่วงเวลา</label>
+                    <select asp-for="SlotimeId"
+                            class="form-select"
+                            asp-items="Model.SlotimeOptions">
+                        <option value="">-- เลือกช่วงเวลา --</option>
+                    </select>
+                    <span asp-validation-for="SlotimeId" class="text-danger small"></span>
+                    <div class="form-text">ตัวอย่าง: 08:00–09:00</div>
+                </div>
+
+                <div class="col-md-3">
+                    <label class="form-label">ชนิดกีฬา</label>
+                    <select asp-for="SportId"
+                            class="form-select"
+                            asp-items="Model.SportOptions">
+                        <option value="">-- เลือกชนิดกีฬา --</option>
+                    </select>
+                    <span asp-validation-for="SportId" class="text-danger small"></span>
+                </div>
+
+                <!-- ข้อมูลผู้จอง -->
+                <div class="col-12 mt-3">
+                    <h5 class="fw-semibold">ข้อมูลผู้จอง</h5>
+                    <hr class="mt-1 mb-3" />
+                </div>
+
+                <div class="col-md-4">
+                    <label asp-for="AffId" class="form-label">AffId (สังกัด)</label>
+                    <input asp-for="AffId" class="form-control" />
+                    <span asp-validation-for="AffId" class="text-danger small"></span>
+                    <div class="form-text">เช่น SIET, ENG, SCI ฯลฯ (เว้นว่างได้)</div>
+                </div>
+
+                <div class="col-md-4">
+                    <label asp-for="UserId" class="form-label">UserId (รหัสผู้ใช้)</label>
+                    <input asp-for="UserId" class="form-control" />
+                    <span asp-validation-for="UserId" class="text-danger small"></span>
+                    <div class="form-text">รหัส นศ. หรือ id ใน data_user (เว้นว่างได้)</div>
+                </div>
+
+                <!-- สถานะการจอง -->
+                <div class="col-12 mt-3">
+                    <h5 class="fw-semibold">สถานะการจอง</h5>
+                    <hr class="mt-1 mb-3" />
+                </div>
+
+                <div class="col-md-3">
+                    <label class="form-label d-block">Status (ช่องถูกใช้หรือไม่)</label>
+                    <div class="form-check form-switch">
+                        <input class="form-check-input" asp-for="Status" />
+                        <label class="form-check-label" for="Status">
+                            ใช้งานช่องนี้ (true = มีการจอง, false = ว่าง)
+                        </label>
+                    </div>
+                    <span asp-validation-for="Status" class="text-danger small"></span>
+                </div>
+
+                <div class="col-md-3">
+                    <label asp-for="StatusOder" class="form-label">StatusOder</label>
+                    <select asp-for="StatusOder" class="form-select">
+                        <option value="0">0 - ว่าง (ยังไม่จอง)</option>
+                        <option value="1">1 - รอดำเนินการ (Pending)</option>
+                        <option value="2">2 - ยืนยันแล้ว (Confirmed)</option>
+                    </select>
+                    <span asp-validation-for="StatusOder" class="text-danger small"></span>
+                </div>
+
+                <div class="col-md-6">
+                    <label asp-for="OrderTimeLocal" class="form-label">
+                        OrderTime (เวลาเริ่มจอง)
+                    </label>
+                    <input asp-for="OrderTimeLocal"
+                           class="form-control"
+                           type="datetime-local" />
+                    <span asp-validation-for="OrderTimeLocal" class="text-danger small"></span>
+                    <div class="form-text">
+                        กรอกเป็นเวลา Local ระบบจะบันทึกเป็น UTC ให้เอง
+                    </div>
+                </div>
+
+                <div class="col-12 mt-3">
+                    <button type="submit" class="btn btn-primary">บันทึก</button>
+                    <a asp-action="Index" class="btn btn-secondary ms-2">กลับไปหน้ารายการ</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

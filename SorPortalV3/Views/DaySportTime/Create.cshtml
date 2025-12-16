@@ -1,0 +1,53 @@
+﻿@model SorPortalV3.Models.DaySport.DaySportTime
+
+@{
+    ViewData["Title"] = "เพิ่มช่วงเวลาใหม่";
+}
+
+<div class="container py-3">
+    <h3 class="mb-3">เพิ่มช่วงเวลาใหม่</h3>
+
+    <form asp-action="Create" method="post" class="card shadow-sm">
+        <div class="card-body">
+            @Html.AntiForgeryToken()
+            @Html.ValidationSummary(false, "", new { @class = "text-danger" })
+
+            <div class="mb-3">
+                <label asp-for="Time_show" class="form-label">ข้อความช่วงเวลา (แสดง)</label>
+                <input asp-for="Time_show" class="form-control" />
+                <span asp-validation-for="Time_show" class="text-danger"></span>
+                <div class="form-text">
+                    เช่น "08:00 - 09:00" หรือข้อความที่ต้องการแสดงในตาราง
+                </div>
+            </div>
+
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label asp-for="Time_start" class="form-label">เวลาเริ่ม</label>
+                    <input asp-for="Time_start" type="time" class="form-control" />
+                    <span asp-validation-for="Time_start" class="text-danger"></span>
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="Time_end" class="form-label">เวลาสิ้นสุด</label>
+                    <input asp-for="Time_end" type="time" class="form-control" />
+                    <span asp-validation-for="Time_end" class="text-danger"></span>
+                </div>
+            </div>
+        </div>
+
+        <div class="card-footer d-flex justify-content-between">
+            <a asp-action="Index" class="btn btn-secondary">
+                ย้อนกลับ
+            </a>
+            <button type="submit" class="btn btn-primary">
+                บันทึก
+            </button>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

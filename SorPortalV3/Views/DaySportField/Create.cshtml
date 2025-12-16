@@ -1,0 +1,35 @@
+﻿@model SorPortalV3.Models.DaySport.DaySportField
+
+@{
+    ViewData["Title"] = "เพิ่มสนามใหม่";
+}
+
+<div class="container py-3">
+    <h3 class="mb-3">เพิ่มสนามใหม่</h3>
+
+    <form asp-action="Create" method="post">
+        @Html.AntiForgeryToken()
+
+        <div class="mb-3">
+            <label asp-for="Field_name" class="form-label">ชื่อสนาม</label>
+            <input asp-for="Field_name" class="form-control" placeholder="เช่น สนามรักบี้, สนามบอล A" />
+            <span asp-validation-for="Field_name" class="text-danger"></span>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="Field_comment" class="form-label">หมายเหตุ / คำอธิบายเพิ่มเติม</label>
+            <textarea asp-for="Field_comment" class="form-control" rows="3"
+                      placeholder="เช่น อยู่หลังอาคาร..., ใช้สำหรับ..."></textarea>
+            <span asp-validation-for="Field_comment" class="text-danger"></span>
+        </div>
+
+        <button type="submit" class="btn btn-primary">บันทึก</button>
+        <a asp-action="Index" class="btn btn-secondary ms-1">ยกเลิก</a>
+    </form>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

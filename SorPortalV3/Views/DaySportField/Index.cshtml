@@ -1,0 +1,67 @@
+﻿@model IEnumerable<SorPortalV3.Models.DaySport.DaySportField>
+
+@{
+    ViewData["Title"] = "จัดการสนามกีฬา";
+}
+
+<div class="container py-3">
+    <h3 class="mb-3">จัดการสนามกีฬา (day_sport_field)</h3>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            @TempData["Success"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    <div class="mb-3">
+        <a asp-action="Create" class="btn btn-primary">
+            + เพิ่มสนามใหม่
+        </a>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table table-bordered table-sm align-middle">
+            <thead class="table-dark">
+                <tr>
+                    <th style="width:80px;">ID</th>
+                    <th>ชื่อสนาม</th>
+                    <th>หมายเหตุ / คำอธิบาย</th>
+                    <th style="width:180px;" class="text-center">จัดการ</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (!Model.Any())
+                {
+                    <tr>
+                        <td colspan="4" class="text-center text-muted">
+                            ยังไม่มีข้อมูลสนาม
+                        </td>
+                    </tr>
+                }
+                else
+                {
+                    @foreach (var f in Model)
+                    {
+                        <tr>
+                            <td>@f.Field_id</td>
+                            <td>@f.Field_name</td>
+                            <td>@f.Field_comment</td>
+                            <td class="text-center">
+                                <a asp-action="Edit" asp-route-id="@f.Field_id"
+                                   class="btn btn-sm btn-outline-secondary me-1">
+                                    แก้ไข
+                                </a>
+                                <a asp-action="Delete" asp-route-id="@f.Field_id"
+                                   class="btn btn-sm btn-outline-danger">
+                                    ลบ
+                                </a>
+                            </td>
+                        </tr>
+                    }
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

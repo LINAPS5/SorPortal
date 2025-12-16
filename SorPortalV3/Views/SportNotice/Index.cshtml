@@ -1,0 +1,102 @@
+﻿@using Microsoft.AspNetCore.Mvc.Rendering
+@model IEnumerable<SorPortalV3.Models.DaySport.DaySportNotice>
+
+@{
+    ViewData["Title"] = "จัดการประกาศต่อกีฬา";
+
+    var sportOptions = ViewBag.SportOptions as List<SelectListItem> ?? new();
+    int? selectedSportId = ViewBag.SelectedSportId as int?;
+}
+
+<div class="container py-3">
+    <h3 class="mb-3">จัดการประกาศประจำกีฬา</h3>
+
+    <form asp-action="Index" method="get" class="row g-2 mb-3">
+        <div class="col-md-4">
+            <label class="form-label">เลือกกีฬา</label>
+            <select name="sportId" class="form-select" onchange="this.form.submit();">
+                <option value="">-- แสดงทุกกีฬา --</option>
+                @foreach (var s in sportOptions)
+                {
+                    <option value="@s.Value"
+                            selected="@(s.Value == selectedSportId?.ToString() ? "selected" : null)">
+                        @s.Text
+                    </option>
+                }
+            </select>
+        </div>
+        <div class="col-md-4 d-flex align-items-end">
+            <a asp-action="Create" asp-route-sportId="@selectedSportId"
+               class="btn btn-primary">
+                + เพิ่มประกาศใหม่
+            </a>
+        </div>
+    </form>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            @TempData["Success"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    <div class="table-responsive">
+        <table class="table table-bordered table-sm align-middle">
+            <thead class="table-dark">
+                <tr>
+                    <th style="width: 60px;">ID</th>
+                    <th>กีฬา</th>
+                    <th>หัวข้อ</th>
+                    <th>ข้อความ</th>
+                    <th style="width: 90px;" class="text-center">ใช้งาน</th>
+                    <th style="width: 160px;" class="text-center">จัดการ</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (!Model.Any())
+                {
+                    <tr>
+                        <td colspan="6" class="text-center text-muted">
+                            ยังไม่มีประกาศ
+                        </td>
+                    </tr>
+                }
+                else
+                {
+                    foreach (var n in Model)
+                    {
+                        <tr>
+                            <td>@n.NoticeId</td>
+                            <td>@n.Sport?.Sport_name (@n.SportId)</td>
+                            <td>@(string.IsNullOrEmpty(n.Title) ? "-" : n.Title)</td>
+                            <td class="text-start">
+                                @n.Message
+                            </td>
+                            <td class="text-center">
+                                @if (n.IsActive)
+                                {
+                                    <span class="badge bg-success">ใช้งาน</span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-secondary">ปิด</span>
+                                }
+                            </td>
+                            <td class="text-center">
+                                <a asp-action="Edit" asp-route-id="@n.NoticeId"
+                                   class="btn btn-sm btn-outline-secondary me-1">
+                                    แก้ไข
+                                </a>
+                                <a asp-action="Delete" asp-route-id="@n.NoticeId"
+                                   class="btn btn-sm btn-outline-danger">
+                                    ลบ
+                                </a>
+                            </td>
+                        </tr>
+                    }
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

@@ -1,0 +1,143 @@
+﻿@model SorPortalV3.Models.StaffVm.DayStaffBookIndexVm
+
+
+@{
+    ViewData["Title"] = "รายการ day_staff_book";
+
+    string qsBase =
+        $"sportId={Model.FilterSportId}&dateId={Model.FilterDateId}&status={Model.FilterStatus}";
+}
+
+<h3 class="mb-3">@ViewData["Title"]</h3>
+
+<form id="filterForm" method="get" class="row g-2 mb-3">
+    <div class="col-md-3">
+        <label class="form-label">กีฬา</label>
+        <select class="form-select js-auto" name="sportId">
+            <option value="">ทั้งหมด</option>
+            @foreach (var it in Model.SportOptions)
+            {
+                <option value="@it.Value" selected="@(it.Value == (Model.FilterSportId?.ToString() ?? ""))">@it.Text</option>
+            }
+        </select>
+    </div>
+
+    <div class="col-md-3">
+        <label class="form-label">วันที่</label>
+        <select class="form-select js-auto" name="dateId">
+            <option value="">ทั้งหมด</option>
+            @foreach (var it in Model.DateOptions)
+            {
+                <option value="@it.Value" selected="@(it.Value == (Model.FilterDateId?.ToString() ?? ""))">@it.Text</option>
+            }
+        </select>
+    </div>
+
+    <div class="col-md-3">
+        <label class="form-label">สถานะ</label>
+        <select class="form-select js-auto" name="status">
+            <option value="">ทั้งหมด</option>
+            @foreach (var it in Model.StatusOptions)
+            {
+                <option value="@it.Value" selected="@(it.Value == (Model.FilterStatus?.ToString() ?? ""))">@it.Text</option>
+            }
+        </select>
+    </div>
+
+    <div class="col-md-3 d-flex align-items-end gap-2">
+        <button class="btn btn-primary" type="submit">กรอง</button>
+        <a class="btn btn-outline-secondary" href="/Staff/Index">ล้าง</a>
+    </div>
+</form>
+
+<div class="table-responsive">
+    <table class="table table-sm table-striped align-middle">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>BookId</th>
+                <th>กีฬา</th>
+                <th>สนาม</th>
+                <th>วันที่</th>
+                <th>เวลา</th>
+                @* <th>ผู้จอง</th> *@
+                <th>สถานะ</th>
+                @* <th>Show</th>
+                <th>CK1</th>
+                <th>CK2</th>
+                <th>เวลา CK1</th>
+                <th>เวลา CK2</th> *@
+            </tr>
+        </thead>
+        <tbody>
+            @if (Model.Rows.Count == 0)
+            {
+                <tr><td colspan="7" class="text-center text-muted py-4">ไม่พบข้อมูล</td></tr>
+            }
+            else
+            {
+                foreach (var r in Model.Rows)
+                {
+                    <tr>
+                        <td>@r.Id</td>
+                        <td>@r.BookId</td>
+                        <td>@(r.SportName ?? "-")</td>
+                        <td>@(r.FieldName ?? "-")</td>
+                        <td>@(r.DateShow ?? "-")</td>
+                        <td>@(r.TimeShow ?? "-")</td>
+                        @* <td>@($"{r.BookerStudentId} {r.BookerName}".Trim())</td> *@
+                        <td>@(r.StatusName ?? r.Status.ToString())</td>
+                        @* <td>@(r.ShowBook ? "Y" : "N")</td>
+                        <td>@(r.Id1Ck ? "Y" : "N")</td>
+                        <td>@(r.Id2Ck ? "Y" : "N")</td>
+                        <td>@(r.Id1Datetime?.ToString("yyyy-MM-dd HH:mm") ?? "-")</td>
+                        <td>@(r.Id2Datetime?.ToString("yyyy-MM-dd HH:mm") ?? "-")</td> *@
+                    </tr>
+                }
+            }
+        </tbody>
+    </table>
+</div>
+
+@if (Model.TotalPages > 1)
+{
+    <nav class="mt-3">
+        <ul class="pagination pagination-sm">
+            @{
+                int prev = Model.Page - 1;
+                int next = Model.Page + 1;
+                string baseUrl = "/Staff/Index?" + qsBase + "&pageSize=" + Model.PageSize + "&page=";
+            }
+
+            <li class="page-item @(Model.Page <= 1 ? "disabled" : "")">
+                <a class="page-link" href="@(baseUrl + prev)">ก่อนหน้า</a>
+            </li>
+
+            @for (int p = 1; p <= Model.TotalPages; p++)
+            {
+                <li class="page-item @(p == Model.Page ? "active" : "")">
+                    <a class="page-link" href="@(baseUrl + p)">@p</a>
+                </li>
+            }
+
+            <li class="page-item @(Model.Page >= Model.TotalPages ? "disabled" : "")">
+                <a class="page-link" href="@(baseUrl + next)">ถัดไป</a>
+            </li>
+        </ul>
+    </nav>
+}
+
+<script>
+    (function () {
+        const form = document.getElementById('filterForm');
+        if (!form) return;
+
+        document.querySelectorAll('.js-auto').forEach(el => {
+            el.addEventListener('change', () => {
+                // submit เหมือนกดปุ่มกรอง
+                if (form.requestSubmit) form.requestSubmit();
+                else form.submit();
+            });
+        });
+    })();
+</script>

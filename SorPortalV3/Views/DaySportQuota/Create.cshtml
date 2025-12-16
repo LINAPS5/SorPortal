@@ -1,0 +1,48 @@
+﻿@model SorPortalV3.Models.DaySport.DaySportQuota
+
+@{
+    ViewData["Title"] = "เพิ่มโควต้าการจอง";
+    var facultyList = ViewBag.FacultyList as List<SelectListItem> ?? new();
+    var sportList = ViewBag.SportList as List<SelectListItem> ?? new();
+}
+
+<div class="container py-3">
+    <h3 class="mb-3">เพิ่มโควต้าการจอง</h3>
+
+    <form asp-action="Create" method="post">
+        @Html.AntiForgeryToken()
+
+        <div class="mb-3">
+            <label class="form-label">คณะ</label>
+            <select asp-for="Faculty_id" class="form-select"
+                    asp-items="facultyList">
+                <option value="">-- เลือกคณะ --</option>
+            </select>
+            <span asp-validation-for="Faculty_id" class="text-danger"></span>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">กีฬา</label>
+            <select asp-for="Sport_id" class="form-select"
+                    asp-items="sportList">
+                <option value="">-- เลือกกีฬา --</option>
+            </select>
+            <span asp-validation-for="Sport_id" class="text-danger"></span>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="Quota" class="form-label">โควต้า (จำนวนครั้งที่จองได้)</label>
+            <input asp-for="Quota" class="form-control" type="number" min="0" />
+            <span asp-validation-for="Quota" class="text-danger"></span>
+        </div>
+
+        <button type="submit" class="btn btn-primary">บันทึก</button>
+        <a asp-action="Index" class="btn btn-secondary ms-1">ยกเลิก</a>
+    </form>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

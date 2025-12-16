@@ -1,0 +1,38 @@
+﻿@model SorPortalV3.Models.DaySport.DaySportDate
+
+@{
+    ViewData["Title"] = "แก้ไขวันที่";
+}
+
+<div class="container py-3">
+    <h3 class="mb-3">แก้ไขข้อมูลวันที่ (ID: @Model.Date_id)</h3>
+
+    <form asp-action="Edit" method="post">
+        @Html.AntiForgeryToken()
+        <input type="hidden" asp-for="Date_id" />
+
+        <div class="mb-3">
+            <label asp-for="Date" class="form-label">วันที่จริง (Date)</label>
+            <input asp-for="Date" type="date" class="form-control" />
+            <span asp-validation-for="Date" class="text-danger"></span>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="Date_show" class="form-label">ข้อความสำหรับแสดงผล (Date_show)</label>
+            <input asp-for="Date_show" class="form-control" />
+            <span asp-validation-for="Date_show" class="text-danger"></span>
+            <small class="text-muted">
+                ถ้าไม่กรอก จะใช้รูปแบบจาก Date เป็น yyyy-MM-dd ให้อัตโนมัติ
+            </small>
+        </div>
+
+        <button type="submit" class="btn btn-primary">บันทึก</button>
+        <a asp-action="Index" class="btn btn-secondary ms-1">ยกเลิก</a>
+    </form>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

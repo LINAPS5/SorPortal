@@ -1,0 +1,36 @@
+﻿@model SorPortalV3.Models.DaySport.DaySportBookingWindow
+
+@{
+    ViewData["Title"] = "ลบช่วงเวลาเปิดจอง";
+}
+
+<div class="container py-3">
+    <h3 class="mb-3 text-danger">ลบช่วงเวลาเปิดจอง</h3>
+
+    <div class="alert alert-warning">
+        คุณต้องการลบช่วงเวลาเปิดจองของกีฬานี้จริงหรือไม่?
+    </div>
+
+    <dl class="row">
+        <dt class="col-sm-2">กีฬา</dt>
+        <dd class="col-sm-10">@Model.Sport?.Sport_name (@Model.SportId)</dd>
+
+        <dt class="col-sm-2">เปิดจอง</dt>
+        <dd class="col-sm-10">
+            @(Model.OpenAt.HasValue? Model.OpenAt.Value.ToString("dd/MM/yyyy HH:mm") : "-")
+        </dd>
+
+        <dt class="col-sm-2">ปิดจอง</dt>
+        <dd class="col-sm-10">
+            @(Model.CloseAt.HasValue? Model.CloseAt.Value.ToString("dd/MM/yyyy HH:mm") : "-")
+        </dd>
+    </dl>
+
+    <form asp-action="Delete" method="post">
+        @Html.AntiForgeryToken()
+        <input type="hidden" asp-for="SportId" />
+        <button type="submit" class="btn btn-danger">ลบ</button>
+        <a asp-action="Index" asp-route-sportId="@Model.SportId"
+           class="btn btn-secondary ms-1">ยกเลิก</a>
+    </form>
+</div>

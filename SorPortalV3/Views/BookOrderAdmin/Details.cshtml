@@ -1,0 +1,52 @@
+﻿@model SorPortalV3.Models.DaySport.DaySportBook
+
+@{
+    ViewData["Title"] = "รายละเอียดการจอง";
+}
+
+<h2 class="admin-section-title mb-3">
+    รายละเอียดการจอง (OrderId: @Model.Book_id)
+</h2>
+
+<div class="admin-card">
+    <dl class="row mb-3">
+        <dt class="col-sm-3">FieldId</dt>
+        <dd class="col-sm-9">@Model.Field_id</dd>
+
+        <dt class="col-sm-3">DateId</dt>
+        <dd class="col-sm-9">@Model.Date_id</dd>
+
+        <dt class="col-sm-3">SlotimeId</dt>
+        <dd class="col-sm-9">@Model.Time_id</dd>
+
+        <dt class="col-sm-3">SportId</dt>
+        <dd class="col-sm-9">@Model.Sport_id</dd>
+
+        <dt class="col-sm-3">AffId</dt>
+        <dd class="col-sm-9">@Model.Faculty_id</dd>
+
+        <dt class="col-sm-3">UserId</dt>
+        <dd class="col-sm-9">@Model.Student_id</dd>
+
+        <dt class="col-sm-3">Status</dt>
+        <dd class="col-sm-9">@Model.Status</dd>
+
+        <dt class="col-sm-3">StatusOder</dt>
+        <dd class="col-sm-9">@Model.Show_bookoder</dd>
+
+        <dt class="col-sm-3">OrderTime</dt>
+        <dd class="col-sm-9">@Model.Time_up_date</dd>
+    </dl>
+
+    <div class="mt-2">
+        <a asp-action="Edit"
+           asp-route-id="@Model.Book_id"
+           class="btn btn-primary">
+            แก้ไข
+        </a>
+        <a asp-action="Index"
+           class="btn btn-secondary ms-2">
+            กลับ
+        </a>
+    </div>
+</div>

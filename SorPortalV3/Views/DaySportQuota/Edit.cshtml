@@ -1,0 +1,35 @@
+﻿@model SorPortalV3.Models.DaySport.DaySportQuota
+
+@{
+    ViewData["Title"] = "แก้ไขโควต้าการจอง";
+}
+
+<div class="container py-3">
+    <h3 class="mb-3">แก้ไขโควต้าการจอง</h3>
+
+    <div class="mb-3">
+        <strong>คณะ:</strong> @Model.Faculty?.Faculty_name (@Model.Faculty_id) <br />
+        <strong>กีฬา:</strong> @Model.Sport?.Sport_name (@Model.Sport_id)
+    </div>
+
+    <form asp-action="Edit" method="post">
+        @Html.AntiForgeryToken()
+
+        <!-- ส่ง key กลับไป -->
+        <input asp-for="Faculty_id" type="hidden" />
+        <input asp-for="Sport_id" type="hidden" />
+
+        <div class="mb-3">
+            <label asp-for="Quota" class="form-label">โควต้า (จำนวนครั้งที่จองได้)</label>
+            <input asp-for="Quota" class="form-control" type="number" min="0" />
+            <span asp-validation-for="Quota" class="text-danger"></span>
+        </div>
+
+        <button type="submit" class="btn btn-primary">บันทึก</button>
+        <a asp-action="Index" class="btn btn-secondary ms-1">ยกเลิก</a>
+    </form>
+</div>
+
+@section Scripts {
+    @await Html.PartialAsync("_ValidationScriptsPartial")
+}

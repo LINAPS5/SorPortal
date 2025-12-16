@@ -1,0 +1,246 @@
+﻿@model IEnumerable<SorPortalV3.Models.DaySport.DaySportBook>
+
+@{
+    ViewData["Title"] = "จัดการการจองสนาม (book_oder)";
+
+    // map สำหรับแปลง id -> ข้อความอ่านง่าย
+    var dateMap = ViewBag.DateMap as IDictionary<int, DateTime?>;
+    var slotMap = ViewBag.SlotMap as IDictionary<int, string>;
+    var sportMap = ViewBag.SportMap as IDictionary<int, string>;
+}
+
+<div class="admin-page-header">
+    <h2 class="admin-page-title mb-0">จัดการการจองสนาม (book_oder)</h2>
+    <p class="admin-page-subtitle">
+        ดู / แก้ไข / ลบรายการจอง และสร้างรายการจองแบบเดี่ยวหรือหลายรายการพร้อมกัน
+    </p>
+</div>
+
+<div class="admin-toolbar mb-3 d-flex justify-content-between flex-wrap gap-2">
+    <div class="small text-muted">
+        จำนวนรายการทั้งหมด: @(Model?.Count() ?? 0)
+    </div>
+    <div class="d-flex flex-wrap gap-2">
+        <a asp-action="Create" class="btn btn-primary btn-sm">
+            + เพิ่มรายการจองใหม่
+        </a>
+        <a asp-action="BulkCreate" class="btn btn-success btn-sm">
+            สร้างหลายรายการ
+        </a>
+    </div>
+</div>
+
+@* ฟอร์มเปล่าไว้ดึง AntiForgeryToken มาใช้กับ fetch *@
+<form id="toggle-show-form"
+      asp-action="ToggleShowBookoder"
+      asp-controller="BookOrderAdmin"
+      method="post">
+    @Html.AntiForgeryToken()
+</form>
+
+<div class="admin-card admin-card--wide">
+    <div class="table-responsive">
+        <table class="table table-striped table-bordered table-sm align-middle mb-0">
+            <thead class="table-light">
+                <tr class="text-center">
+                    <th>OrderId</th>
+                    <th>สนาม</th>
+                    <th>วันที่</th>
+                    <th>ช่วงเวลา</th>
+                    <th>ชนิดกีฬา</th>
+                    <th>คณะ</th>
+                    <th>ผู้จอง</th>
+                    <th>สถานะช่อง</th>
+                    <th>ยืนยันสิทธิ์</th>
+                    <th>เปิด/ปิดแสดงช่อง</th>
+                    <th>เวลาที่เริ่มจอง</th>
+                    <th style="width: 160px;">จัดการ</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (Model == null || !Model.Any())
+                {
+                    <tr>
+                        <td colspan="12" class="text-center text-muted py-4">
+                            ยังไม่มีรายการจองในระบบ
+                        </td>
+                    </tr>
+                }
+                else
+                {
+                    foreach (var o in Model)
+                    {
+                        // ------- วันที่ -------
+                        string dateText = "-";
+                        if (dateMap != null && o.Date_id.HasValue)
+                        {
+                            if (dateMap.TryGetValue(o.Date_id.Value, out var d) && d.HasValue)
+                            {
+                                dateText = d.Value.ToString("dd/MM/yy");
+                            }
+                        }
+
+                        // ------- เวลา -------
+                        string slotText = "-";
+                        if (slotMap != null && o.Time_id.HasValue)
+                        {
+                            if (slotMap.TryGetValue(o.Time_id.Value, out var s))
+                            {
+                                slotText = s;
+                            }
+                        }
+
+                        // ------- กีฬา -------
+                        string sportText = "-";
+                        if (sportMap != null && o.Sport_id.HasValue)
+                        {
+                            if (sportMap.TryGetValue(o.Sport_id.Value, out var sp))
+                            {
+                                sportText = sp;
+                            }
+                        }
+
+                        string statusOderText = o.Status switch
+                        {
+                            1 => "รอดำเนินการ (Pending)",
+                            2 => "ยืนยันแล้ว (Confirmed)",
+                            _ => "ว่าง (ยังไม่จอง)"
+                        };
+
+                        <tr>
+                            <td class="text-center">@o.Book_id</td>
+
+                            <td class="text-center">
+                                @o.Field_id
+                            </td>
+
+                            <td>
+                                <div><strong>@o.Date_id</strong></div>
+                                <div class="text-muted small">@dateText</div>
+                            </td>
+
+                            <td>
+                                <div><strong>@o.Time_id</strong></div>
+                                <div class="text-muted small">@slotText</div>
+                            </td>
+
+                            <td>
+                                <div><strong>@o.Sport_id</strong></div>
+                                <div class="text-muted small">@sportText</div>
+                            </td>
+
+                            <td>@o.Faculty_id</td>
+                            <td>@o.Student_id</td>
+
+                            <td class="text-center">
+                                @if (o.Show_bookoder)
+                                {
+                                    <span class="badge bg-success">ถูกใช้</span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-secondary">ว่าง</span>
+                                }
+                    </td>
+
+                    <td class="text-center">
+                        <span class="badge @(o.Status == 2 ? "bg-info" : (o.Status == 1 ? "bg-warning text-dark" : "bg-light text-muted"))">
+                            @statusOderText
+                        </span>
+                    </td>
+
+                    <td class="text-center">
+                        <div class="form-check form-switch d-inline-flex align-items-center">
+                            <input class="form-check-input js-toggle-show"
+                                   type="checkbox"
+                                   role="switch"
+                                   data-id="@o.Book_id"
+                                   @(o.Show_bookoder ? "checked" : "") />
+                            <label class="form-check-label ms-1 small">
+                                @(o.Show_bookoder ? "แสดง" : "ซ่อน")
+                            </label>
+                        </div>
+                    </td>
+
+                    <td>
+                        @(o.Time_up_date.HasValue
+                                                ? o.Time_up_date.Value.ToString("yyyy-MM-dd HH:mm:ss")
+                                                : "-")
+                            </td>
+
+                            <td class="text-center">
+                                <a asp-action="Details" asp-route-id="@o.Book_id"
+                                   class="btn btn-sm btn-outline-secondary">ดู</a>
+                                <a asp-action="Edit" asp-route-id="@o.Book_id"
+                                   class="btn btn-sm btn-outline-primary">แก้ไข</a>
+                                <a asp-action="Delete" asp-route-id="@o.Book_id"
+                                   class="btn btn-sm btn-outline-danger">ลบ</a>
+                            </td>
+                        </tr>
+                    }
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+
+            const form = document.getElementById('toggle-show-form');
+            if (!form) return;
+
+            const tokenInput = form.querySelector('input[name="__RequestVerificationToken"]');
+            const antiForgeryToken = tokenInput ? tokenInput.value : null;
+
+            function updateLabel(checkbox) {
+                const label = checkbox.closest('.form-check').querySelector('.form-check-label');
+                if (!label) return;
+                label.textContent = checkbox.checked ? 'แสดง' : 'ซ่อน';
+            }
+
+            document.addEventListener('change', function (e) {
+                const target = e.target;
+                if (!target.classList.contains('js-toggle-show')) return;
+
+                const bookId = target.getAttribute('data-id');
+                const isChecked = target.checked;
+
+                if (!bookId || !antiForgeryToken) {
+                    alert('ไม่พบ token หรือ book_id');
+                    return;
+                }
+
+                fetch('@Url.Action("ToggleShowBookoder", "BookOrderAdmin")', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8'
+                    },
+                    body: new URLSearchParams({
+                        '__RequestVerificationToken': antiForgeryToken,
+                        'id': bookId,
+                        'show': isChecked
+                    })
+                })
+                    .then(r => {
+                        if (!r.ok) throw new Error('Network response was not ok');
+                        return r.json();
+                    })
+                    .then(data => {
+                        if (!data || !data.success) {
+                            throw new Error('Server returned invalid response');
+                        }
+                        updateLabel(target);
+                    })
+                    .catch(err => {
+                        console.error('Toggle error:', err);
+                        alert('เปลี่ยนสถานะแสดงผลไม่สำเร็จ');
+                        target.checked = !isChecked;
+                        updateLabel(target);
+                    });
+            });
+
+        });
+    </script>
+}
